@@ -1,6 +1,6 @@
 import React from "react";
-import { Modal } from "react-bootstrap";
-import "../assets/Cart.css"; 
+import "../assets/Cart.css";
+
 export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide }) {
   const updateQuantity = (id, amount, e) => {
     e.stopPropagation();
@@ -29,13 +29,8 @@ export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide
         <div className="p-3">
           <div className="d-flex justify-content-between align-items-center mb-4">
             <h4 className="m-0">My Order</h4>
-            <button 
-              className="btn-close" 
-              onClick={onHide}
-              aria-label="Close"
-            ></button>
+            <button className="btn-close" onClick={onHide} aria-label="Close"></button>
           </div>
-          
           <div style={{ maxHeight: "calc(100vh - 200px)", overflowY: "auto" }}>
             {cartItems.length === 0 ? (
               <p className="text-muted">Your cart is empty.</p>
@@ -48,14 +43,9 @@ export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide
                 >
                   <div className="d-flex align-items-center" style={{ width: "100%" }}>
                     <img
-                      src={item.images?.[0] || "https://via.placeholder.com/90"}
+                      src={item.thumbnail || item.images?.[0] || "https://via.placeholder.com/90"}
                       alt={item.title}
-                      style={{
-                        width: "90px",
-                        height: "90px",
-                        objectFit: "cover",
-                        borderRadius: "4px",
-                      }}
+                      style={{ width: "90px", height: "90px", objectFit: "cover", borderRadius: "4px" }}
                     />
                     <div className="ms-3 flex-grow-1">
                       <div className="d-flex justify-content-between">
@@ -63,11 +53,7 @@ export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide
                           <p className="mb-1">{item.title}</p>
                           <h5 className="mb-2">${item.price}</h5>
                         </div>
-                        <button
-                          className="btn-close"
-                          onClick={(e) => removeItem(item.id, e)}
-                          aria-label="Remove"
-                        ></button>
+                        <button className="btn-close" onClick={(e) => removeItem(item.id, e)} aria-label="Remove"></button>
                       </div>
                       <div className="d-flex align-items-center mt-2">
                         <button
@@ -94,7 +80,6 @@ export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide
               ))
             )}
           </div>
-          
           {cartItems.length > 0 && (
             <>
               <div className="d-flex justify-content-between mt-4 mb-3">
@@ -104,11 +89,7 @@ export default function Cart({ cartItems, setCartItems, onCheckout, show, onHide
               <button
                 className="btn btn-dark w-100 py-2"
                 onClick={onCheckout}
-                style={{ 
-                  borderRadius: "4px", 
-                  backgroundColor: "#000",
-                  fontSize: "16px"
-                }}
+                style={{ borderRadius: "4px", backgroundColor: "#000", fontSize: "16px" }}
               >
                 Checkout
               </button>

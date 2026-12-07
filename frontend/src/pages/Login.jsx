@@ -34,7 +34,7 @@ export default function Login() {
             body:JSON.stringify(login)
         });
         const result = await response.json();
-        const {success,error,message,email,name}=result;
+        const {success,message,email,name}=result;
         if(success)
         {
             localStorage.setItem("email",email);

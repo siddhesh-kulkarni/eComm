@@ -8,7 +8,6 @@ const MyOrders = () => {
   useEffect(() => {
     const savedOrders = JSON.parse(localStorage.getItem("orders")) || [];
     setOrders(savedOrders);
-    const email = localStorage.getItem("email");
     console.log(savedOrders);
   }, []);
 

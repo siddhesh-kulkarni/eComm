@@ -4,17 +4,13 @@ const bcrypt = require("bcrypt");
 const signup = async (req,res)=>{
     try{
         const { name, email, password } = req.body;
-        const user = await UserModel.findOne({email})
+        const user = await UserModel.findByEmail(email)
         if(user)
         {
             return res.status(400).json({message:"User Already Exists, Please Login",success:false});
         }
-        const userNew = new UserModel({
-            name,email,password
-        });
-
-        userNew.password= await bcrypt.hash(password,10);
-        await userNew.save();
+        const hashedPassword = await bcrypt.hash(password, 10);
+        await UserModel.createUser({ name, email, password: hashedPassword });
         res.status(200).json({message:"User Created Successfully",success:true});
     }
     catch(err)
@@ -27,7 +23,7 @@ const signup = async (req,res)=>{
 const login = async (req,res) =>{
   try{
     const { email, password } =req.body;
-    const user = await UserModel.findOne({email});
+    const user = await UserModel.findByEmail(email);
     if(!user)
     {
         return res.status(400).json({message:"User Not Found, Please Signup",success:false});

@@ -9,7 +9,7 @@ const Myaccount = () => {
     const email = localStorage.getItem("email");
     setEmail(email);
     console.log(name);
-  })
+  }, [])
   return (
     <div className="container mt-3 d-flex justify-content-center align-items-center" style={{ height: "50vh", paddingTop: "0" }}>
       <div className="card" style={{ width: "18rem" }}>

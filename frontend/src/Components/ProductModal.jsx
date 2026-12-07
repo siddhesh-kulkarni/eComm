@@ -9,7 +9,7 @@ export default function ProductModal({ show, onHide, product }) {
       </Modal.Header>
       <Modal.Body>
         <img
-          src={product?.images?.[0] || "https://via.placeholder.com/300"}
+          src={product?.thumbnail || product?.images?.[0] || "https://via.placeholder.com/300"}
           alt={product?.title}
           style={{ width: "100%", height: "400px", objectFit: "cover" }}
         />

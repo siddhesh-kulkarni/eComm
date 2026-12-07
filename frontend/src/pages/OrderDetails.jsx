@@ -42,7 +42,7 @@ const OrderDetails = () => {
             <div key={item.id} className="mb-3">
               <p>{item.title} x {item.quantity}</p>
               <p>Price: ${item.price}</p>
-              <p><img src={item.images} alt={item.title} style={{height:"200px",width: "200px"}}/></p>
+              <p><img src={item.thumbnail || item.images?.[0]} alt={item.title} style={{height:"200px",width:"200px",objectFit:"cover",borderRadius:"10px"}}/></p>
             </div>
           ))}
         </div>

@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
-import {API_URL} from "../../api/API";
+import { API_URL } from "../../api/API";
 import ProductModal from "../Components/ProductModal";
 import Cart from "../Components/Cart";
 import Navbar from "../Components/Navbar";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Cards from "../Components/Cards";
 import SearchInput from "../Components/SearchInput";
 
-export default function AllProducts({ category }) {
+export default function AllProducts({ category: routeCategory }) {
+  const { category: urlCategory } = useParams();
+  const category = urlCategory || routeCategory || "all";
   const [products, setProducts] = useState([]);
   const [searchedProduct, setSearchedProduct] = useState([]);
   const [showModal, setShowModal] = useState(false);
@@ -16,47 +18,43 @@ export default function AllProducts({ category }) {
   const [showCart, setShowCart] = useState(false);
   const [orders, setOrders] = useState([]);
   const [currentCategory, setCurrentCategory] = useState(category || "all");
-
   const navigate = useNavigate();
 
+  const matchesCategory = (product, selectedCategory) => {
+    if (selectedCategory === "all") return true;
+    const productCategory = typeof product.category === "string"
+      ? product.category.toLowerCase()
+      : product.category?.name?.toLowerCase() || "";
+
+    return productCategory === selectedCategory.toLowerCase();
+  };
+
   useEffect(() => {
-    const name = localStorage.getItem("name");
-    console.log(name);
     const getAllProducts = async () => {
       try {
         const response = await fetch(`${API_URL}`);
         const result = await response.json();
-        setProducts(result);
-
-        const filtered =
-          currentCategory === "all"
-            ? result
-            : result.filter(
-                (product) =>
-                  product.category?.name?.toLowerCase() ===
-                  currentCategory.toLowerCase()
-              );
-
-        setSearchedProduct(filtered);
+        const productList = Array.isArray(result) ? result : result.products || [];
+        setProducts(productList);
+        setSearchedProduct(productList.filter((product) => matchesCategory(product, currentCategory)));
       } catch (error) {
         console.error("Error fetching products:", error);
       }
     };
-    const savedOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    setOrders(savedOrders);
+    setOrders(JSON.parse(localStorage.getItem("orders")) || []);
     getAllProducts();
   }, [currentCategory]);
 
+  useEffect(() => {
+    setCurrentCategory(category || "all");
+  }, [category]);
+
   const getSearchedProduct = (e) => {
     const val = e.target.value.toLowerCase();
-    const filtered = products.filter(
-      (product) =>
-        product.title.toLowerCase().includes(val) &&
-        (currentCategory === "all" ||
-          product.category?.name?.toLowerCase() ===
-            currentCategory.toLowerCase())
-    );
-    setSearchedProduct(filtered);
+    setSearchedProduct(products.filter((product) =>
+      product.title.toLowerCase().includes(val) &&
+      matchesCategory(product, currentCategory)
+    ));
   };
 
   const handleImageClick = (product) => {
@@ -71,18 +69,16 @@ export default function AllProducts({ category }) {
 
   const handleAddToCart = (product) => {
     const email = localStorage.getItem("email");
-    if(!email){
+    if (!email) {
       alert("Login first");
-      navigate('/login');
-    }else{
+      navigate("/login");
+    } else {
       setCartItems((prev) => {
         const existing = prev.find((item) => item.id === product.id);
         if (existing) {
-          return prev.map((item) =>
-            item.id === product.id
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          );
+          return prev.map((item) => item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item);
         }
         return [...prev, { ...product, quantity: 1 }];
       });
@@ -104,6 +100,7 @@ export default function AllProducts({ category }) {
 
   const getCartItemsCount = () =>
     cartItems.reduce((total, item) => total + item.quantity, 0);
+
   const handleCategoryChange = (newCategory) => {
     setCurrentCategory(newCategory);
   };
@@ -122,11 +119,7 @@ export default function AllProducts({ category }) {
           handleImageClick={handleImageClick}
           handleAddToCart={handleAddToCart}
         />
-        <ProductModal
-          show={showModal}
-          onHide={handleCloseModal}
-          product={selectedProduct}
-        />
+        <ProductModal show={showModal} onHide={handleCloseModal} product={selectedProduct} />
         <Cart
           cartItems={cartItems}
           setCartItems={setCartItems}
